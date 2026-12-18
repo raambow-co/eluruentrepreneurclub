@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == "katengersweb@gmail.com";
+    }
+
+    match /events/{id} {
+      allow read: if resource.data.status == "Published" || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /membership_inquiries/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /call_bookings/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /business_inquiries/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /event_registrations/{id} {
+      allow create, update, delete: if request.auth != null;
+      allow read: if request.auth != null || isAdmin();
+    }
+
+    match /members/{id} {
+      allow read: if request.auth != null || isAdmin();
+      allow create, update: if request.auth != null || isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

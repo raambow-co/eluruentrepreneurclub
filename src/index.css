@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #FAFAFB;
+    color: #111827;
+    overflow-x: hidden;
+  }
+}
+
+.bg-subtle-grid {
+  background-color: #FAFAFB;
+  background-image:
+    radial-gradient(#D1D5DB 1px, transparent 1px),
+    radial-gradient(#E5E7EB 1px, #FAFAFB 1px);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
+}
+
+.nav-pill-shadow {
+  box-shadow:
+    0 4px 20px -2px rgba(17, 24, 39, 0.06),
+    0 1px 3px 0 rgba(17, 24, 39, 0.04),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+.cta-dark-shadow {
+  box-shadow:
+    0 12px 28px -6px rgba(17, 24, 39, 0.28),
+    0 4px 10px -2px rgba(17, 24, 39, 0.16),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.floating-card-shadow {
+  box-shadow:
+    0 20px 40px -12px rgba(17, 24, 39, 0.08),
+    0 4px 12px -2px rgba(17, 24, 39, 0.04);
+}
+
+.icon-tile-shadow {
+  box-shadow:
+    0 10px 24px -6px rgba(17, 24, 39, 0.1),
+    0 2px 6px -1px rgba(17, 24, 39, 0.05),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(-5deg);
+  }
+}
+
+@keyframes floatSlowRight {
+  0%, 100% {
+    transform: translateY(0px) rotate(6deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(5deg);
+  }
+}
+
+.animate-float-left {
+  animation: floatSlow 6s ease-in-out infinite;
+}
+
+.animate-float-right {
+  animation: floatSlowRight 6.5s ease-in-out infinite;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-logos {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.animate-marquee-cards {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 38s linear infinite;
+}
+
+.marquee-container:hover .animate-marquee-logos,
+.marquee-container:hover .animate-marquee-cards {
+  animation-play-state: paused;
+}
+
+.marquee-fade-edges {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    black 8%,
+    black 92%,
+    transparent 100%
+  );
+}

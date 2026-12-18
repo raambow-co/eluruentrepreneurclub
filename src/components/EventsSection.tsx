@@ -1,0 +1,151 @@
+import React from 'react';
+import { Calendar, Clock, MapPin, CheckCircle2, LogIn, Ticket } from 'lucide-react';
+import { UPCOMING_EVENTS, UpcomingEvent } from '../data/siteData';
+import { MemberUser } from './LoginModal';
+import { MemberRecognitionStatus } from '../lib/firebase';
+
+interface EventsSectionProps {
+  events?: UpcomingEvent[];
+  user: MemberUser | null;
+  memberStatus?: MemberRecognitionStatus;
+  registeredEventIds: string[];
+  onRegisterEvent: (event: UpcomingEvent) => void;
+  onOpenLogin: () => void;
+}
+
+export const EventsSection: React.FC<EventsSectionProps> = ({
+  events = UPCOMING_EVENTS,
+  user,
+  memberStatus = 'Visitor',
+  registeredEventIds,
+  onRegisterEvent,
+  onOpenLogin,
+}) => {
+  const isRecognizedMember = memberStatus === 'Active' || memberStatus === 'Mentor';
+  const hasRegistered = registeredEventIds.length > 0;
+  return (
+    <section id="events" className="py-20 sm:py-24 px-4 sm:px-8">
+      <div className="max-w-[1200px] mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <span className="inline-flex items-center rounded-full bg-white border border-gray-200 px-3.5 py-1 text-[12px] font-semibold text-[#1D63ED] nav-pill-shadow">
+              Upcoming Events
+            </span>
+            <h2 className="mt-3 text-[30px] sm:text-[42px] font-extrabold tracking-tight text-[#141518]">
+              Connect Live at EEC Events
+            </h2>
+            <p className="mt-2 text-[15px] text-[#52525B] max-w-xl">
+              {user
+                ? `Welcome back, ${user.name}! Register for any upcoming meetup or workshop with one click.`
+                : 'Log in as an EEC member to reserve your seat for upcoming networking mixers, pitch nights, and workshops.'}
+            </p>
+          </div>
+
+          {!user ? (
+            <button
+              type="button"
+              onClick={onOpenLogin}
+              className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-gray-50 border border-gray-200/90 text-[#141518] px-5 py-2.5 text-[13.5px] font-semibold nav-pill-shadow transition-all cursor-pointer shrink-0"
+            >
+              <LogIn className="w-4 h-4 text-[#1D63ED]" />
+              <span>Member Login to Register</span>
+            </button>
+          ) : (
+            <div
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-semibold shrink-0 ${
+                isRecognizedMember
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : hasRegistered
+                  ? 'bg-blue-50 border-blue-200 text-[#1D63ED]'
+                  : 'bg-amber-50 border-amber-200 text-amber-800'
+              }`}
+            >
+              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <span>
+                {isRecognizedMember
+                  ? `Official EEC ${memberStatus} · ${registeredEventIds.length} Event(s)`
+                  : hasRegistered
+                  ? `Event Registered (${registeredEventIds.length}) · Pending Member Recognition`
+                  : `Signed in as ${user.name} · No Events Registered Yet`}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {events.map((evt) => {
+            const isRegistered = registeredEventIds.includes(evt.id);
+            const remaining = isRegistered ? Math.max(0, evt.seatsLeft - 1) : evt.seatsLeft;
+
+            return (
+              <div
+                key={evt.id}
+                className={`rounded-[28px] border p-7 floating-card-shadow transition-all duration-200 flex flex-col justify-between ${
+                  isRegistered
+                    ? 'bg-white border-emerald-300 ring-1 ring-emerald-200'
+                    : 'bg-white border-gray-200/90 hover:border-gray-300'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#1D63ED]/8 text-[#1D63ED]">
+                      {evt.category}
+                    </span>
+                    <span className="text-[11.5px] font-semibold text-[#52525B]">
+                      {remaining} seats left
+                    </span>
+                  </div>
+
+                  <h3 className="mt-4 text-[20px] font-bold text-[#141518] leading-snug">
+                    {evt.title}
+                  </h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-[#52525B]">
+                    {evt.description}
+                  </p>
+
+                  <div className="mt-5 pt-4 border-t border-gray-100 space-y-2 text-[13px] text-[#374151]">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4 text-[#1D63ED] shrink-0" />
+                      <span className="font-semibold">{evt.date}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-gray-400 shrink-0" />
+                      <span>{evt.time}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-gray-400 shrink-0" />
+                      <span>{evt.venue}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6">
+                  {isRegistered ? (
+                    <button
+                      type="button"
+                      onClick={() => onRegisterEvent(evt)}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-5 text-[13.5px] font-semibold transition-colors cursor-pointer"
+                      title="Click to cancel registration"
+                    >
+                      <Ticket className="w-4 h-4" />
+                      <span>Registered · Seat Confirmed</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onRegisterEvent(evt)}
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white py-2.5 px-5 text-[13.5px] font-semibold cta-dark-shadow transition-all cursor-pointer"
+                    >
+                      {!user && <LogIn className="w-3.5 h-3.5" />}
+                      <span>{user ? 'Register Now' : 'Login & Register'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
