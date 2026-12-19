@@ -37,10 +37,10 @@ interface ShowcaseMarqueeProps {
 
 export const ShowcaseMarquee: React.FC<ShowcaseMarqueeProps> = ({ onSelectBrand }) => {
   return (
-    <section className="pt-4 pb-16 overflow-hidden">
+    <section className="pt-2 sm:pt-4 pb-12 sm:pb-16 overflow-hidden">
       {/* Brand / Partner Logos Marquee */}
-      <div className="marquee-container marquee-fade-edges w-full overflow-hidden py-4">
-        <div className="animate-marquee-logos items-center gap-12 sm:gap-16 px-6">
+      <div className="marquee-container marquee-fade-edges w-full overflow-hidden py-3 sm:py-4">
+        <div className="animate-marquee-logos items-center gap-8 sm:gap-16 px-4 sm:px-6">
           {[...PARTNER_BRANDS, ...PARTNER_BRANDS, ...PARTNER_BRANDS, ...PARTNER_BRANDS].map((brand, idx) => (
             <button
               key={`${brand.id}-${idx}`}
@@ -52,7 +52,9 @@ export const ShowcaseMarquee: React.FC<ShowcaseMarqueeProps> = ({ onSelectBrand 
               <img
                 src={brand.src}
                 alt={brand.name}
-                className="h-12 sm:h-14 w-auto max-w-[160px] object-contain"
+                loading="lazy"
+                decoding="async"
+                className="h-10 sm:h-14 w-auto max-w-[130px] sm:max-w-[160px] object-contain"
               />
             </button>
           ))}
@@ -60,30 +62,30 @@ export const ShowcaseMarquee: React.FC<ShowcaseMarqueeProps> = ({ onSelectBrand 
       </div>
 
       {/* Embedded Instagram Reels / Posts directly visible below logos */}
-      <div className="max-w-[960px] mx-auto px-4 sm:px-8 mt-12">
-        <div className="text-center mb-8">
+      <div className="max-w-[960px] mx-auto px-4 sm:px-8 mt-8 sm:mt-12">
+        <div className="text-center mb-6 sm:mb-8">
           <span className="inline-flex items-center rounded-full bg-white border border-gray-200 px-3.5 py-1 text-[12px] font-semibold text-[#E1306C] nav-pill-shadow">
             EEC Reels &amp; Highlights
           </span>
-          <h2 className="mt-3 text-[24px] sm:text-[32px] font-extrabold tracking-tight text-[#141518]">
+          <h2 className="mt-3 text-[22px] sm:text-[32px] font-extrabold tracking-tight text-[#141518]">
             Inside Eluru Entrepreneur Club
           </h2>
-          <p className="mt-2 text-[14.5px] text-[#52525B] max-w-lg mx-auto">
+          <p className="mt-2 text-[13.5px] sm:text-[14.5px] text-[#52525B] max-w-lg mx-auto">
             Catch highlights from our founder meetups, networking sessions, and community moments in Eluru.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 justify-items-center">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 justify-items-center">
           {INSTAGRAM_REELS.map((reel) => (
             <div
               key={reel.id}
-              className="w-full max-w-[360px] rounded-[28px] bg-white border border-gray-200/90 p-3 floating-card-shadow flex flex-col"
+              className="w-full max-w-[340px] sm:max-w-[360px] rounded-[24px] sm:rounded-[28px] bg-white border border-gray-200/90 p-2.5 sm:p-3 floating-card-shadow flex flex-col"
             >
-              <div className="rounded-[20px] overflow-hidden border border-gray-100 bg-gray-50">
+              <div className="rounded-[18px] sm:rounded-[20px] overflow-hidden border border-gray-100 bg-gray-50">
                 <iframe
                   src={reel.embedUrl}
                   title={reel.title}
-                  className="w-full h-[500px] border-0"
+                  className="w-full h-[440px] sm:h-[500px] border-0"
                   allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
                   allowFullScreen
                   loading="lazy"

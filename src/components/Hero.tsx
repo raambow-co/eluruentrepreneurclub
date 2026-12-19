@@ -26,10 +26,10 @@ const AVATARS = [
 
 export const Hero: React.FC<HeroProps> = ({ onJoinClick }) => {
   return (
-    <section className="relative overflow-hidden pt-16 sm:pt-24 pb-10">
+    <section className="relative overflow-hidden pt-8 sm:pt-20 lg:pt-24 pb-8 sm:pb-10">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         {/* Status Pill */}
-        <div className="flex justify-center mb-7">
+        <div className="flex justify-center mb-5 sm:mb-7">
           <a
             href="#about"
             className="group inline-flex items-center gap-2.5 rounded-full bg-white border border-gray-200/80 pl-3.5 pr-2.5 py-1.5 text-[13px] font-medium text-[#374151] nav-pill-shadow hover:border-gray-300 transition-all"
@@ -76,27 +76,27 @@ export const Hero: React.FC<HeroProps> = ({ onJoinClick }) => {
           </div>
 
           {/* Main Headline (larger size, swapped lines, clean gap from floating cards) */}
-          <h1 className="max-w-[780px] 2xl:max-w-[880px] mx-auto px-2 text-[28px] sm:text-[34px] lg:text-[36px] 2xl:text-[40px] font-extrabold tracking-[-0.028em] leading-[1.2] text-[#141518]">
-            <span className="inline-flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-2.5 gap-y-1.5 lg:whitespace-nowrap">
+          <h1 className="max-w-[780px] 2xl:max-w-[880px] mx-auto px-1 sm:px-2 text-[24px] sm:text-[34px] lg:text-[36px] 2xl:text-[40px] font-extrabold tracking-[-0.028em] leading-[1.24] sm:leading-[1.2] text-[#141518]">
+            <span className="inline-flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-1 lg:whitespace-nowrap">
               <span>Creating Opportunities.</span>
               {/* Tilted Icon Tile 1: Coral Lightning */}
               <span
-                className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-gray-200/80 icon-tile-shadow rotate-6 align-middle shrink-0"
+                className="inline-flex items-center justify-center w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white border border-gray-200/80 icon-tile-shadow rotate-6 align-middle shrink-0"
                 aria-hidden="true"
               >
-                <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-[#EF4444] fill-[#EF4444]" />
+                <Zap className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-[#EF4444] fill-[#EF4444]" />
               </span>
               <span>Building Tomorrow.</span>
             </span>
 
-            <span className="mt-1.5 inline-flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-2.5 gap-y-1.5">
+            <span className="mt-1.5 inline-flex flex-wrap lg:flex-nowrap items-center justify-center gap-x-2 sm:gap-x-2.5 gap-y-1">
               <span>Connecting Entrepreneurs.</span>
               {/* Tilted Icon Tile 2 */}
               <span
-                className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white border border-gray-200/80 icon-tile-shadow -rotate-6 align-middle shrink-0"
+                className="inline-flex items-center justify-center w-7 h-7 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-white border border-gray-200/80 icon-tile-shadow -rotate-6 align-middle shrink-0"
                 aria-hidden="true"
               >
-                <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+                <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5" fill="none">
                   <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" fill="#1F2937" />
                   <path d="M12 3L20 7.5L12 12L4 7.5L12 3Z" fill="#4B5563" />
                   <path d="M12 12L20 7.5V16.5L12 21V12Z" fill="#111827" />
@@ -106,16 +106,16 @@ export const Hero: React.FC<HeroProps> = ({ onJoinClick }) => {
           </h1>
 
           {/* Subtitle (2 crisp lines, matching reference proportions) */}
-          <p className="mt-4 max-w-[500px] mx-auto text-[14px] sm:text-[15px] leading-[1.6] text-[#52525B] font-normal">
+          <p className="mt-3.5 sm:mt-4 max-w-[500px] mx-auto px-1 text-[13.5px] sm:text-[15px] leading-[1.6] text-[#52525B] font-normal">
             A community of ambitious entrepreneurs, leaders and innovators united by growth, collaboration and meaningful impact.
           </p>
 
           {/* Primary & Secondary CTA Buttons */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 w-full max-w-xs sm:max-w-none">
             <button
               type="button"
               onClick={onJoinClick}
-              className="group inline-flex items-center gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-2 pr-5 py-2 text-[14px] font-semibold cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-2 pr-5 py-2 text-[14px] font-semibold cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
             >
               <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white shadow-sm overflow-hidden">
                 <EECLogo size="sm" />
@@ -125,7 +125,7 @@ export const Hero: React.FC<HeroProps> = ({ onJoinClick }) => {
 
             <a
               href="#about"
-              className="group inline-flex items-center gap-2 rounded-full bg-white hover:bg-gray-50 border border-gray-200/90 text-[#141518] px-5 py-2.5 text-[14px] font-semibold nav-pill-shadow transition-all duration-200 hover:-translate-y-0.5"
+              className="group inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-gray-50 border border-gray-200/90 text-[#141518] px-5 py-2.5 text-[14px] font-semibold nav-pill-shadow transition-all duration-200 hover:-translate-y-0.5"
             >
               <span>Explore EEC</span>
               <ArrowRight className="w-4 h-4 text-gray-600 transition-transform group-hover:translate-x-0.5" />

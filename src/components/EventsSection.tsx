@@ -24,17 +24,17 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
   const isRecognizedMember = memberStatus === 'Active' || memberStatus === 'Mentor';
   const hasRegistered = registeredEventIds.length > 0;
   return (
-    <section id="events" className="py-20 sm:py-24 px-4 sm:px-8">
+    <section id="events" className="py-14 sm:py-24 px-4 sm:px-8">
       <div className="max-w-[1200px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6">
           <div>
             <span className="inline-flex items-center rounded-full bg-white border border-gray-200 px-3.5 py-1 text-[12px] font-semibold text-[#1D63ED] nav-pill-shadow">
               Upcoming Events
             </span>
-            <h2 className="mt-3 text-[30px] sm:text-[42px] font-extrabold tracking-tight text-[#141518]">
+            <h2 className="mt-3 text-[26px] sm:text-[42px] font-extrabold tracking-tight text-[#141518]">
               Connect Live at EEC Events
             </h2>
-            <p className="mt-2 text-[15px] text-[#52525B] max-w-xl">
+            <p className="mt-2 text-[14px] sm:text-[15px] text-[#52525B] max-w-xl">
               {user
                 ? `Welcome back, ${user.name}! Register for any upcoming meetup or workshop with one click.`
                 : 'Log in as an EEC member to reserve your seat for upcoming networking mixers, pitch nights, and workshops.'}
@@ -45,14 +45,14 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
             <button
               type="button"
               onClick={onOpenLogin}
-              className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-gray-50 border border-gray-200/90 text-[#141518] px-5 py-2.5 text-[13.5px] font-semibold nav-pill-shadow transition-all cursor-pointer shrink-0"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-white hover:bg-gray-50 border border-gray-200/90 text-[#141518] px-5 py-2.5 text-[13.5px] font-semibold nav-pill-shadow transition-all cursor-pointer shrink-0"
             >
               <LogIn className="w-4 h-4 text-[#1D63ED]" />
               <span>Member Login to Register</span>
             </button>
           ) : (
             <div
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-semibold shrink-0 ${
+              className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-2xl sm:rounded-full border px-4 py-2 text-[12.5px] sm:text-[13px] font-semibold text-center sm:text-left ${
                 isRecognizedMember
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                   : hasRegistered
@@ -80,7 +80,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
             return (
               <div
                 key={evt.id}
-                className={`rounded-[28px] border p-7 floating-card-shadow transition-all duration-200 flex flex-col justify-between ${
+                className={`rounded-[24px] sm:rounded-[28px] border p-5 sm:p-7 floating-card-shadow transition-all duration-200 flex flex-col justify-between ${
                   isRegistered
                     ? 'bg-white border-emerald-300 ring-1 ring-emerald-200'
                     : 'bg-white border-gray-200/90 hover:border-gray-300'

@@ -33,8 +33,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full pt-2.5 pb-1.5 px-4 sm:px-8 lg:px-12">
-      <div className="max-w-[1320px] mx-auto flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full pt-2.5 pb-1.5 px-3 sm:px-8 lg:px-12 bg-[#FAFAFB]/80 backdrop-blur-md lg:bg-transparent lg:backdrop-blur-none border-b border-gray-200/40 lg:border-b-0">
+      <div className="max-w-[1320px] mx-auto flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: Brand Logo */}
         <a
           href="#"
@@ -103,10 +103,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onBookCall}
-            className="group inline-flex items-center gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-4 sm:pl-5 pr-2 py-2 text-[13.5px] sm:text-[14px] font-medium cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+            className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-3.5 sm:pl-5 pr-1.5 sm:pr-2 py-1.5 sm:py-2 text-[13px] sm:text-[14px] font-medium cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
           >
-            <span>Join Our Community</span>
-            <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/12 group-hover:bg-white/20 transition-colors">
+            <span className="sm:hidden">Join EEC</span>
+            <span className="hidden sm:inline">Join Our Community</span>
+            <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/12 group-hover:bg-white/20 transition-colors">
               <ArrowUpRight className="w-3.5 h-3.5 text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </button>
@@ -138,17 +139,36 @@ export const Navbar: React.FC<NavbarProps> = ({
             ))}
             <div className="pt-2 mt-1 border-t border-gray-100">
               {user ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onLogout();
-                    setMobileOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-4 py-2.5 text-[14px] font-semibold text-rose-600 hover:bg-rose-50 rounded-xl cursor-pointer"
-                >
-                  <span>Sign out ({user.name})</span>
-                  <LogOut className="w-4 h-4" />
-                </button>
+                <div className="space-y-1.5">
+                  <div className="px-4 py-2 flex items-center justify-between text-[13px] font-semibold text-[#141518]">
+                    <span className="inline-flex items-center gap-1.5 truncate">
+                      <User className="w-3.5 h-3.5 text-[#1D63ED] shrink-0" />
+                      <span className="truncate">{user.name}</span>
+                    </span>
+                    <span
+                      className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
+                        isRecognizedMember
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : registeredCount > 0
+                          ? 'bg-blue-50 text-[#1D63ED]'
+                          : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {badgeLabel}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onLogout();
+                      setMobileOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between px-4 py-2.5 text-[14px] font-semibold text-rose-600 hover:bg-rose-50 rounded-xl cursor-pointer"
+                  >
+                    <span>Sign out</span>
+                    <LogOut className="w-4 h-4" />
+                  </button>
+                </div>
               ) : (
                 <button
                   type="button"
