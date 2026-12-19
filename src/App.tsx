@@ -10,6 +10,11 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { BookingModal } from './components/BookingModal';
 import { LoginModal, MemberUser, AuthMode } from './components/LoginModal';
+import { SundayMeetPopup } from './components/SundayMeetPopup';
+import {
+  EventRegistrationModal,
+  RegistrationProfile,
+} from './components/EventRegistrationModal';
 import { onAuthStateChanged, getRedirectResult, signOut } from 'firebase/auth';
 import {
   auth,
@@ -25,12 +30,24 @@ import { UPCOMING_EVENTS, UpcomingEvent } from './data/siteData';
 const USER_STORAGE_KEY = 'eec_member_user';
 const REG_STORAGE_KEY = 'eec_registered_events';
 const STATUS_STORAGE_KEY = 'eec_member_status';
+const PROFILE_STORAGE_KEY = 'eec_member_profile';
+const SUNDAY_POPUP_KEY = 'eec_sunday_popup_dismissed';
 
 export const App: React.FC = () => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [pendingEvent, setPendingEvent] = useState<UpcomingEvent | null>(null);
+  const [registrationModalEvent, setRegistrationModalEvent] = useState<UpcomingEvent | null>(null);
+  const [sundayPopupOpen, setSundayPopupOpen] = useState(false);
+  const [savedProfile, setSavedProfile] = useState<RegistrationProfile | null>(() => {
+    try {
+      const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as RegistrationProfile) : null;
+    } catch {
+      return null;
+    }
+  });
   const [highlightedBusinessId, setHighlightedBusinessId] = useState<string | null>(null);
   const [events, setEvents] = useState<UpcomingEvent[]>(UPCOMING_EVENTS);
 
@@ -193,6 +210,28 @@ export const App: React.FC = () => {
     }
   }, [memberStatus]);
 
+  // Show Sunday meeting promo popup once per session
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SUNDAY_POPUP_KEY) === '1') return;
+    } catch {
+      // ignore
+    }
+    const timer = window.setTimeout(() => {
+      setSundayPopupOpen(true);
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const dismissSundayPopup = () => {
+    setSundayPopupOpen(false);
+    try {
+      sessionStorage.setItem(SUNDAY_POPUP_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
   // Also refresh member recognition status from Firestore whenever user logs in
   useEffect(() => {
     if (user?.email) {
@@ -210,32 +249,103 @@ export const App: React.FC = () => {
   };
 
   const handleRegisterEvent = (evt: UpcomingEvent) => {
-    if (!user) {
+    const isAlreadyRegistered = registeredEventIds.includes(evt.id);
+
+    // If user is already registered and clicks to cancel, allow unregistering if signed in
+    if (isAlreadyRegistered && user) {
+      const nextIds = registeredEventIds.filter((id) => id !== evt.id);
+      setRegisteredEventIds(nextIds);
+      if (memberStatus !== 'Active' && memberStatus !== 'Mentor') {
+        setMemberStatus(nextIds.length > 0 ? 'Pending' : 'Visitor');
+      }
+      void syncEventRegistration(
+        user.email,
+        user.name,
+        user.phone,
+        evt.id,
+        evt.title,
+        false,
+        nextIds.length
+      );
+      return;
+    }
+
+    // If restricted event and user not signed in, open Member Login first
+    if (!user && evt.accessLevel !== 'open') {
       setPendingEvent(evt);
-      setAuthMode(evt.accessLevel === 'open' ? 'signin' : 'login');
+      setAuthMode('login');
       setLoginOpen(true);
       return;
     }
-    const willRegister = !registeredEventIds.includes(evt.id);
-    const nextRegisteredIds = willRegister
-      ? [...registeredEventIds, evt.id]
-      : registeredEventIds.filter((id) => id !== evt.id);
 
-    setRegisteredEventIds(nextRegisteredIds);
-
-    // Move Visitor -> Pending when registered, unless already Active/Mentor
-    if (memberStatus !== 'Active' && memberStatus !== 'Mentor') {
-      setMemberStatus(nextRegisteredIds.length > 0 ? 'Pending' : 'Visitor');
+    // For open events (or authorized users): ALWAYS show the centered Registration Details modal
+    // on first time (or if not yet registered) so every user fills Name, Phone, Email, Category!
+    if (!savedProfile || !user) {
+      setRegistrationModalEvent(evt);
+      return;
     }
 
+    // Returning user with saved profile: instant 1-click registration
+    const nextRegisteredIds = Array.from(new Set([...registeredEventIds, evt.id]));
+    setRegisteredEventIds(nextRegisteredIds);
+    if (memberStatus !== 'Active' && memberStatus !== 'Mentor') {
+      setMemberStatus('Pending');
+    }
     void syncEventRegistration(
-      user.email,
-      user.name,
-      user.phone,
+      savedProfile.email || user.email,
+      savedProfile.name || user.name,
+      savedProfile.phone || user.phone,
       evt.id,
       evt.title,
-      willRegister,
-      nextRegisteredIds.length
+      true,
+      nextRegisteredIds.length,
+      {
+        category: savedProfile.category,
+        company: savedProfile.company,
+        profileCompleted: true,
+      }
+    );
+  };
+
+  const handleConfirmRegistrationModal = async (
+    evt: UpcomingEvent,
+    profile: RegistrationProfile
+  ) => {
+    setSavedProfile(profile);
+    try {
+      localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+    } catch {
+      // ignore
+    }
+
+    if (!user) {
+      const nextUser: MemberUser = {
+        name: profile.name,
+        email: profile.email,
+        phone: profile.phone,
+      };
+      setUser(nextUser);
+    }
+
+    const nextRegisteredIds = Array.from(new Set([...registeredEventIds, evt.id]));
+    setRegisteredEventIds(nextRegisteredIds);
+    if (memberStatus !== 'Active' && memberStatus !== 'Mentor') {
+      setMemberStatus('Pending');
+    }
+
+    await syncEventRegistration(
+      profile.email,
+      profile.name,
+      profile.phone,
+      evt.id,
+      evt.title,
+      true,
+      nextRegisteredIds.length,
+      {
+        category: profile.category,
+        company: profile.company,
+        profileCompleted: true,
+      }
     );
   };
 
@@ -354,6 +464,29 @@ export const App: React.FC = () => {
           setPendingEvent(null);
         }}
         onLoginSuccess={handleLoginSuccess}
+      />
+
+      <SundayMeetPopup
+        isOpen={sundayPopupOpen && !loginOpen && !bookingOpen && !registrationModalEvent}
+        alreadyRegistered={registeredEventIds.includes('evt-sun-dec-20')}
+        onClose={dismissSundayPopup}
+        onRegisterClick={() => {
+          dismissSundayPopup();
+          const sundayEvt =
+            events.find((e) => e.id === 'evt-sun-dec-20') || events[0];
+          if (sundayEvt) {
+            setRegistrationModalEvent(sundayEvt);
+          }
+        }}
+      />
+
+      <EventRegistrationModal
+        isOpen={Boolean(registrationModalEvent)}
+        event={registrationModalEvent}
+        user={user}
+        savedProfile={savedProfile}
+        onClose={() => setRegistrationModalEvent(null)}
+        onConfirmRegistration={handleConfirmRegistrationModal}
       />
     </div>
   );

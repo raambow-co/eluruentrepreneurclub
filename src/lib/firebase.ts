@@ -94,20 +94,29 @@ export async function syncEventRegistration(
   eventId: string,
   eventTitle: string,
   registered: boolean,
-  totalRegisteredCount: number
+  totalRegisteredCount: number,
+  extra?: { category?: string; company?: string; profileCompleted?: boolean }
 ): Promise<void> {
   try {
     const safeKey = `${emailToDocId(email)}__${eventId}`;
     const ref = doc(db, 'event_registrations', safeKey);
     if (registered) {
-      await setDoc(ref, {
-        email,
-        name,
-        phone,
-        eventId,
-        eventTitle,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(
+        ref,
+        {
+          email,
+          name,
+          phone,
+          category: extra?.category || 'Entrepreneur / Founder',
+          company: extra?.company || '',
+          eventId,
+          eventTitle,
+          checkedIn: false,
+          registeredAt: new Date().toISOString().slice(0, 10),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
     } else {
       await deleteDoc(ref);
     }
@@ -115,24 +124,31 @@ export async function syncEventRegistration(
     // Update member record: if they were only a 'Visitor' and now registered, move to 'Pending' recognition
     const memberRef = doc(db, 'members', emailToDocId(email));
     const memberSnap = await getDoc(memberRef);
-    if (memberSnap.exists()) {
-      const currentStatus = memberSnap.data().status as MemberRecognitionStatus;
-      const nextStatus: MemberRecognitionStatus =
-        currentStatus === 'Active' || currentStatus === 'Mentor'
-          ? currentStatus
-          : totalRegisteredCount > 0
-          ? 'Pending'
-          : 'Visitor';
-      await setDoc(
-        memberRef,
-        {
-          eventsAttended: totalRegisteredCount,
-          status: nextStatus,
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-    }
+    const currentStatus = memberSnap.exists()
+      ? (memberSnap.data().status as MemberRecognitionStatus)
+      : 'Visitor';
+    const nextStatus: MemberRecognitionStatus =
+      currentStatus === 'Active' || currentStatus === 'Mentor'
+        ? currentStatus
+        : totalRegisteredCount > 0
+        ? 'Pending'
+        : 'Visitor';
+    await setDoc(
+      memberRef,
+      {
+        name,
+        email,
+        phone,
+        ...(extra?.category ? { role: extra.category } : {}),
+        ...(extra?.company ? { company: extra.company } : {}),
+        ...(extra?.profileCompleted ? { profileCompleted: true } : {}),
+        eventsAttended: totalRegisteredCount,
+        status: nextStatus,
+        source: 'Direct Website',
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
   } catch {
     // Keep local UI functional even if Firestore rules restrict unauthenticated writes
   }
