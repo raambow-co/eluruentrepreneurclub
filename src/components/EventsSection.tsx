@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar, Clock, MapPin, CheckCircle2, LogIn, Ticket } from 'lucide-react';
+import { Calendar, Clock, MapPin, CheckCircle2, LogIn, Ticket, Lock } from 'lucide-react';
 import { UPCOMING_EVENTS, UpcomingEvent } from '../data/siteData';
 import { MemberUser } from './LoginModal';
 import { MemberRecognitionStatus } from '../lib/firebase';
@@ -85,6 +85,18 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
           {events.map((evt) => {
             const isRegistered = registeredEventIds.includes(evt.id);
             const remaining = isRegistered ? Math.max(0, evt.seatsLeft - 1) : evt.seatsLeft;
+            const accessLevel = evt.accessLevel || 'open';
+            const isLockedForUser =
+              Boolean(user) &&
+              ((accessLevel === 'member' && !isRecognizedMember) ||
+                (accessLevel === 'core' && memberStatus !== 'Mentor'));
+
+            const badgeColor =
+              accessLevel === 'core'
+                ? 'bg-rose-50 text-rose-700 border border-rose-200/70'
+                : accessLevel === 'member'
+                ? 'bg-amber-50 text-amber-800 border border-amber-200/70'
+                : 'bg-[#1D63ED]/8 text-[#1D63ED]';
 
             return (
               <div
@@ -97,11 +109,12 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#1D63ED]/8 text-[#1D63ED]">
-                      {evt.category}
+                    <span className={`inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${badgeColor}`}>
+                      {accessLevel !== 'open' && <Lock className="w-3 h-3" />}
+                      <span>{evt.category}</span>
                     </span>
-                    <span className="text-[11.5px] font-semibold text-[#52525B]">
-                      {remaining} seats left
+                    <span className="text-[11.5px] font-semibold text-[#52525B] shrink-0">
+                      {remaining} seats
                     </span>
                   </div>
 
@@ -139,6 +152,15 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                       <Ticket className="w-4 h-4" />
                       <span>Registered · Seat Confirmed</span>
                     </button>
+                  ) : isLockedForUser ? (
+                    <div className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gray-100 border border-gray-200 text-[#4B5563] py-2.5 px-5 text-[13px] font-semibold">
+                      <Lock className="w-3.5 h-3.5" />
+                      <span>
+                        {accessLevel === 'core'
+                          ? 'Core Team Members Only'
+                          : 'Official Members Only'}
+                      </span>
+                    </div>
                   ) : (
                     <button
                       type="button"
@@ -146,7 +168,13 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                       className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white py-2.5 px-5 text-[13.5px] font-semibold cta-dark-shadow transition-all cursor-pointer"
                     >
                       {!user && <LogIn className="w-3.5 h-3.5" />}
-                      <span>{user ? 'Register Now' : 'Login & Register'}</span>
+                      <span>
+                        {user
+                          ? 'Register Now'
+                          : accessLevel === 'open'
+                          ? 'Sign In & Register'
+                          : 'Member Login to Access'}
+                      </span>
                     </button>
                   )}
                 </div>

@@ -43,6 +43,7 @@ export interface UpcomingEvent {
   id: string;
   title: string;
   category: string;
+  accessLevel: 'open' | 'member' | 'core';
   date: string;
   time: string;
   venue: string;
@@ -205,37 +206,40 @@ export const BUSINESS_CARDS: BusinessCard[] = [
 
 export const UPCOMING_EVENTS: UpcomingEvent[] = [
   {
-    id: 'evt-networking-mixer',
-    title: 'Eluru Founders Networking Mixer',
-    category: 'Business Networking',
-    date: 'Sat, Dec 19',
-    time: '5:30 PM – 8:00 PM IST',
+    id: 'evt-sun-dec-20',
+    title: 'EEC Morning Networking Meet',
+    category: 'Open Community Meet',
+    accessLevel: 'open',
+    date: 'Sun, Dec 20',
+    time: '8:00 AM – 9:30 AM IST',
     venue: 'EEC Chapter Hub, Eluru',
-    seatsLeft: 14,
+    seatsLeft: 24,
     description:
-      'Connect face-to-face with local entrepreneurs, business leaders, and innovators for structured networking and collaboration.',
+      'Start your Sunday connecting with ambitious entrepreneurs, business leaders, and aspiring innovators across Eluru.',
   },
   {
-    id: 'evt-pitch-night',
-    title: 'EEC Pitch Night & Idea Clinic',
-    category: 'Entrepreneurial Development',
-    date: 'Sat, Dec 26',
-    time: '4:00 PM – 7:00 PM IST',
-    venue: 'Innovation Hall, Eluru',
-    seatsLeft: 9,
+    id: 'evt-wed-official',
+    title: 'Official Members Meet (Next Meet Plan)',
+    category: 'Official Members Only',
+    accessLevel: 'member',
+    date: 'Wed, Dec 23',
+    time: 'Next Meet Plan · Time TBA',
+    venue: 'EEC Chapter Hub, Eluru',
+    seatsLeft: 18,
     description:
-      'Present your startup idea or business plan to experienced founders, get actionable feedback, and explore partnerships.',
+      'Dedicated planning meet exclusively for recognized EEC official members to align on upcoming initiatives and collaborations.',
   },
   {
-    id: 'evt-student-workshop',
-    title: 'Student Innovators & AI Builder Sprint',
-    category: 'Student Empowerment',
-    date: 'Sun, Jan 3',
-    time: '10:30 AM – 2:00 PM IST',
-    venue: 'West Godavari Tech Center, Eluru',
-    seatsLeft: 22,
+    id: 'evt-fri-core',
+    title: 'Core Team Meet (Next Meet Plan)',
+    category: 'Core Team Only',
+    accessLevel: 'core',
+    date: 'Fri, Dec 25',
+    time: 'Next Meet Plan · Time TBA',
+    venue: 'EEC Core Room, Eluru',
+    seatsLeft: 10,
     description:
-      'Hands-on workshop empowering students and aspiring founders to turn practical ideas into real-world ventures.',
+      'Restricted strategy session strictly for EEC core team members to finalize upcoming event plans, partnerships, and chapter operations.',
   },
 ];
 

@@ -9,7 +9,7 @@ import { PillarsSection } from './components/PillarsSection';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { BookingModal } from './components/BookingModal';
-import { LoginModal, MemberUser } from './components/LoginModal';
+import { LoginModal, MemberUser, AuthMode } from './components/LoginModal';
 import { onAuthStateChanged, getRedirectResult, signOut } from 'firebase/auth';
 import {
   auth,
@@ -29,6 +29,7 @@ const STATUS_STORAGE_KEY = 'eec_member_status';
 export const App: React.FC = () => {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [pendingEvent, setPendingEvent] = useState<UpcomingEvent | null>(null);
   const [highlightedBusinessId, setHighlightedBusinessId] = useState<string | null>(null);
   const [events, setEvents] = useState<UpcomingEvent[]>(UPCOMING_EVENTS);
@@ -48,6 +49,11 @@ export const App: React.FC = () => {
           id: e.id,
           title: e.title || 'EEC Event',
           category: e.category || 'Community',
+          accessLevel: e.category?.toLowerCase().includes('core')
+            ? 'core'
+            : e.category?.toLowerCase().includes('official')
+            ? 'member'
+            : 'open',
           date: e.date || 'TBA',
           time: e.time || 'TBA',
           venue: e.venue || 'Eluru',
@@ -206,6 +212,7 @@ export const App: React.FC = () => {
   const handleRegisterEvent = (evt: UpcomingEvent) => {
     if (!user) {
       setPendingEvent(evt);
+      setAuthMode(evt.accessLevel === 'open' ? 'signin' : 'login');
       setLoginOpen(true);
       return;
     }
@@ -242,15 +249,22 @@ export const App: React.FC = () => {
       loggedInUser.phone
     );
     const remoteRegs = await fetchUserRegistrations(loggedInUser.email);
+    const canAutoRegister =
+      pendingEvent &&
+      (pendingEvent.accessLevel === 'open' ||
+        (pendingEvent.accessLevel === 'member' &&
+          (syncedStatus === 'Active' || syncedStatus === 'Mentor')) ||
+        (pendingEvent.accessLevel === 'core' && syncedStatus === 'Mentor'));
+
     const mergedRegs = Array.from(
       new Set([
         ...registeredEventIds,
         ...remoteRegs,
-        ...(pendingEvent ? [pendingEvent.id] : []),
+        ...(canAutoRegister && pendingEvent ? [pendingEvent.id] : []),
       ])
     );
 
-    if (pendingEvent) {
+    if (canAutoRegister && pendingEvent) {
       setRegisteredEventIds(mergedRegs);
       void syncEventRegistration(
         loggedInUser.email,
@@ -262,8 +276,11 @@ export const App: React.FC = () => {
         mergedRegs.length
       );
       setPendingEvent(null);
-    } else if (remoteRegs.length > 0) {
-      setRegisteredEventIds(mergedRegs);
+    } else {
+      if (remoteRegs.length > 0) {
+        setRegisteredEventIds(mergedRegs);
+      }
+      setPendingEvent(null);
     }
 
     if (syncedStatus === 'Active' || syncedStatus === 'Mentor') {
@@ -288,6 +305,7 @@ export const App: React.FC = () => {
         registeredCount={registeredEventIds.length}
         onLoginClick={() => {
           setPendingEvent(null);
+          setAuthMode('login');
           setLoginOpen(true);
         }}
         onLogout={handleLogout}
@@ -329,6 +347,7 @@ export const App: React.FC = () => {
 
       <LoginModal
         isOpen={loginOpen}
+        initialMode={authMode}
         pendingEventTitle={pendingEvent?.title ?? null}
         onClose={() => {
           setLoginOpen(false);
