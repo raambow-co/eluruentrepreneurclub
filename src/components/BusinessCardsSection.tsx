@@ -160,6 +160,11 @@ export const BusinessCardsSection: React.FC<BusinessCardsSectionProps> = ({
     setInquirySent(true);
   };
 
+  const shouldLoop = selectedCategory === 'All' && visibleCards.length > 1;
+  const renderedCards = shouldLoop
+    ? [...visibleCards, ...visibleCards]
+    : visibleCards;
+
   return (
     <section
       id="businesses"
@@ -223,25 +228,34 @@ export const BusinessCardsSection: React.FC<BusinessCardsSectionProps> = ({
           </div>
         </div>
 
-        {/* Single-Line Horizontal Scrolling Cards Track */}
+        {/* Single-Line Horizontal Scrolling Cards Track (moves left → right, pauses on hover) */}
         <div
           ref={trackRef}
-          className="mt-10 flex flex-nowrap gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className={`mt-10 marquee-container overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+            shouldLoop ? 'marquee-fade-edges' : ''
+          }`}
         >
-          {visibleCards.map((card) => {
-            const isFlipped = Boolean(flippedIds[card.id]);
-            const isHighlighted = highlightedId === card.id;
+          <div
+            className={
+              shouldLoop
+                ? 'animate-marquee-ltr gap-6 px-2 items-stretch'
+                : 'flex flex-nowrap gap-6 justify-start sm:justify-center'
+            }
+          >
+            {renderedCards.map((card, cardIdx) => {
+              const isFlipped = Boolean(flippedIds[card.id]);
+              const isHighlighted = highlightedId === card.id;
 
-            return (
-              <article
-                key={card.id}
-                id={`business-${card.id}`}
-                className={`w-[320px] sm:w-[370px] shrink-0 snap-start rounded-[28px] bg-[#FAFAFB] border p-6 floating-card-shadow transition-all duration-300 flex flex-col justify-between ${
-                  isHighlighted
-                    ? 'border-[#1D63ED] ring-2 ring-[#1D63ED]/25 bg-white'
-                    : 'border-gray-200/90 hover:bg-white hover:border-gray-300'
-                }`}
-              >
+              return (
+                <article
+                  key={`${card.id}-${cardIdx}`}
+                  id={cardIdx < visibleCards.length ? `business-${card.id}` : undefined}
+                  className={`w-[320px] sm:w-[370px] shrink-0 rounded-[28px] bg-[#FAFAFB] border p-6 floating-card-shadow transition-all duration-300 flex flex-col justify-between ${
+                    isHighlighted
+                      ? 'border-[#1D63ED] ring-2 ring-[#1D63ED]/25 bg-white'
+                      : 'border-gray-200/90 hover:bg-white hover:border-gray-300'
+                  }`}
+                >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -433,6 +447,7 @@ export const BusinessCardsSection: React.FC<BusinessCardsSectionProps> = ({
               </article>
             );
           })}
+          </div>
         </div>
       </div>
 

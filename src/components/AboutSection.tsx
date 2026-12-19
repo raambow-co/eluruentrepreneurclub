@@ -3,10 +3,10 @@ import { Compass, Target, CheckCircle2 } from 'lucide-react';
 import { CORE_VALUES } from '../data/siteData';
 
 const HIGHLIGHTS = [
-  { value: '150+', label: 'Entrepreneurs & Leaders' },
-  { value: '24+', label: 'Meetups & Roundtables' },
+  { value: '100+', label: 'Entrepreneurs & Leaders' },
+  { value: '25+', label: 'Meetups Till Now' },
+  { value: '6', label: 'Core Members' },
   { value: '5', label: 'Core Values' },
-  { value: '6', label: 'Ecosystem Pillars' },
 ];
 
 export const AboutSection: React.FC = () => {

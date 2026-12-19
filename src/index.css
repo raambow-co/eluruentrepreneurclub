@@ -98,8 +98,24 @@
 }
 
 .marquee-container:hover .animate-marquee-logos,
-.marquee-container:hover .animate-marquee-cards {
+.marquee-container:hover .animate-marquee-cards,
+.marquee-container:hover .animate-marquee-ltr {
   animation-play-state: paused;
+}
+
+@keyframes marqueeLeftToRight {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-ltr {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeftToRight 34s linear infinite;
 }
 
 .marquee-fade-edges {
