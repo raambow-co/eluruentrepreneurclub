@@ -52,7 +52,7 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
             </button>
           ) : (
             <div
-              className={`inline-flex items-center justify-center sm:justify-start gap-2 rounded-2xl sm:rounded-full border px-4 py-2 text-[12.5px] sm:text-[13px] font-semibold text-center sm:text-left ${
+              className={`inline-flex items-center justify-center sm:justify-start gap-2.5 rounded-2xl sm:rounded-full border px-4 py-2 text-[12.5px] sm:text-[13px] font-semibold text-center sm:text-left ${
                 isRecognizedMember
                   ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
                   : hasRegistered
@@ -60,13 +60,22 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
                   : 'bg-amber-50 border-amber-200 text-amber-800'
               }`}
             >
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt={user.name}
+                  referrerPolicy="no-referrer"
+                  className="w-6 h-6 rounded-full object-cover border border-white shrink-0"
+                />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              )}
               <span>
                 {isRecognizedMember
-                  ? `Official EEC ${memberStatus} · ${registeredEventIds.length} Event(s)`
+                  ? `${user.name} · Official EEC ${memberStatus} · ${registeredEventIds.length} Event(s)`
                   : hasRegistered
-                  ? `Event Registered (${registeredEventIds.length}) · Pending Member Recognition`
-                  : `Signed in as ${user.name} · No Events Registered Yet`}
+                  ? `${user.name} · Registered (${registeredEventIds.length}) · Pending Recognition`
+                  : `${user.name} (${user.email}) · No Events Yet`}
               </span>
             </div>
           )}

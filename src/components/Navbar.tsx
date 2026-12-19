@@ -63,10 +63,19 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Right: Member Login + Join CTA + Mobile Toggle */}
         <div className="flex items-center gap-2.5">
           {user ? (
-            <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white border border-gray-200/90 pl-3 pr-2 py-1.5 nav-pill-shadow">
+            <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white border border-gray-200/90 pl-2 pr-2 py-1 nav-pill-shadow">
               <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#141518]">
-                <User className="w-3.5 h-3.5 text-[#1D63ED]" />
-                <span className="max-w-[95px] truncate">{user.name}</span>
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.name}
+                    referrerPolicy="no-referrer"
+                    className="w-6 h-6 rounded-full object-cover border border-gray-200 shrink-0"
+                  />
+                ) : (
+                  <User className="w-3.5 h-3.5 text-[#1D63ED]" />
+                )}
+                <span className="max-w-[100px] truncate">{user.name}</span>
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isRecognizedMember
@@ -141,8 +150,17 @@ export const Navbar: React.FC<NavbarProps> = ({
               {user ? (
                 <div className="space-y-1.5">
                   <div className="px-4 py-2 flex items-center justify-between text-[13px] font-semibold text-[#141518]">
-                    <span className="inline-flex items-center gap-1.5 truncate">
-                      <User className="w-3.5 h-3.5 text-[#1D63ED] shrink-0" />
+                    <span className="inline-flex items-center gap-2 truncate">
+                      {user.photoURL ? (
+                        <img
+                          src={user.photoURL}
+                          alt={user.name}
+                          referrerPolicy="no-referrer"
+                          className="w-6 h-6 rounded-full object-cover border border-gray-200 shrink-0"
+                        />
+                      ) : (
+                        <User className="w-3.5 h-3.5 text-[#1D63ED] shrink-0" />
+                      )}
                       <span className="truncate">{user.name}</span>
                     </span>
                     <span

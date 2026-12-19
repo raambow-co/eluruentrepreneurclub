@@ -97,6 +97,7 @@ export const App: React.FC = () => {
           name: firebaseUser.displayName || 'EEC Member',
           email: firebaseUser.email,
           phone: firebaseUser.phoneNumber || '',
+          photoURL: firebaseUser.photoURL || undefined,
         };
         setUser(loggedUser);
         const [remoteRegs, remoteStatus] = await Promise.all([
@@ -143,6 +144,7 @@ export const App: React.FC = () => {
           name: firebaseUser.displayName || 'EEC Member',
           email: firebaseUser.email,
           phone: firebaseUser.phoneNumber || '',
+          photoURL: firebaseUser.photoURL || undefined,
         };
         setUser(loggedUser);
         const [remoteRegs, remoteStatus] = await Promise.all([
