@@ -109,17 +109,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={onBookCall}
-            className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-3.5 sm:pl-5 pr-1.5 sm:pr-2 py-1.5 sm:py-2 text-[13px] sm:text-[14px] font-medium cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
-          >
-            <span className="sm:hidden">Join EEC</span>
-            <span className="hidden sm:inline">Join Our Community</span>
-            <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/12 group-hover:bg-white/20 transition-colors">
-              <ArrowUpRight className="w-3.5 h-3.5 text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </span>
-          </button>
+          {!isRecognizedMember && (
+            <button
+              type="button"
+              onClick={onBookCall}
+              className="group inline-flex items-center gap-2 sm:gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-3.5 sm:pl-5 pr-1.5 sm:pr-2 py-1.5 sm:py-2 text-[13px] sm:text-[14px] font-medium cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer whitespace-nowrap"
+            >
+              <span className="sm:hidden">Join EEC</span>
+              <span className="hidden sm:inline">Join Our Community</span>
+              <span className="inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white/12 group-hover:bg-white/20 transition-colors">
+                <ArrowUpRight className="w-3.5 h-3.5 text-white transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            </button>
+          )}
 
           <button
             type="button"

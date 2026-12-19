@@ -1,7 +1,6 @@
 import React from 'react';
 import { Instagram, ArrowUpRight } from 'lucide-react';
-
-import { BUSINESS_CARDS } from '../data/siteData';
+import { BusinessCard } from '../data/siteData';
 
 interface InstagramReel {
   id: string;
@@ -9,12 +8,6 @@ interface InstagramReel {
   url: string;
   embedUrl: string;
 }
-
-const PARTNER_BRANDS = BUSINESS_CARDS.map((b) => ({
-  id: b.id,
-  name: b.name,
-  src: b.logo,
-}));
 
 const INSTAGRAM_REELS: InstagramReel[] = [
   {
@@ -32,34 +25,45 @@ const INSTAGRAM_REELS: InstagramReel[] = [
 ];
 
 interface ShowcaseMarqueeProps {
+  businesses: BusinessCard[];
   onSelectBrand?: (id: string) => void;
 }
 
-export const ShowcaseMarquee: React.FC<ShowcaseMarqueeProps> = ({ onSelectBrand }) => {
+export const ShowcaseMarquee: React.FC<ShowcaseMarqueeProps> = ({
+  businesses,
+  onSelectBrand,
+}) => {
+  const repeatedBrands =
+    businesses.length > 0
+      ? [...businesses, ...businesses, ...businesses, ...businesses]
+      : [];
+
   return (
     <section className="pt-2 sm:pt-4 pb-12 sm:pb-16 overflow-hidden">
-      {/* Brand / Partner Logos Marquee */}
-      <div className="marquee-container marquee-fade-edges w-full overflow-hidden py-3 sm:py-4">
-        <div className="animate-marquee-logos items-center gap-8 sm:gap-16 px-4 sm:px-6">
-          {[...PARTNER_BRANDS, ...PARTNER_BRANDS, ...PARTNER_BRANDS, ...PARTNER_BRANDS].map((brand, idx) => (
-            <button
-              key={`${brand.id}-${idx}`}
-              type="button"
-              onClick={() => onSelectBrand?.(brand.id)}
-              title={`View ${brand.name} business card`}
-              className="inline-flex items-center justify-center shrink-0 select-none opacity-85 hover:opacity-100 hover:scale-105 transition-all cursor-pointer"
-            >
-              <img
-                src={brand.src}
-                alt={brand.name}
-                loading="lazy"
-                decoding="async"
-                className="h-10 sm:h-14 w-auto max-w-[130px] sm:max-w-[160px] object-contain"
-              />
-            </button>
-          ))}
+      {/* Brand / Partner Logos Marquee (only shows businesses added in Admin Panel) */}
+      {repeatedBrands.length > 0 && (
+        <div className="marquee-container marquee-fade-edges w-full overflow-hidden py-3 sm:py-4">
+          <div className="animate-marquee-logos items-center gap-8 sm:gap-16 px-4 sm:px-6">
+            {repeatedBrands.map((brand, idx) => (
+              <button
+                key={`${brand.id}-${idx}`}
+                type="button"
+                onClick={() => onSelectBrand?.(brand.id)}
+                title={`View ${brand.name} business card`}
+                className="inline-flex items-center justify-center shrink-0 select-none opacity-85 hover:opacity-100 hover:scale-105 transition-all cursor-pointer"
+              >
+                <img
+                  src={brand.logo}
+                  alt={brand.name}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-10 sm:h-14 w-auto max-w-[130px] sm:max-w-[160px] object-contain"
+                />
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Embedded Instagram Reels / Posts directly visible below logos */}
       <div className="max-w-[960px] mx-auto px-4 sm:px-8 mt-8 sm:mt-12">

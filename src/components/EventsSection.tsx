@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calendar, Clock, MapPin, CheckCircle2, LogIn, Ticket, Lock } from 'lucide-react';
-import { UPCOMING_EVENTS, UpcomingEvent } from '../data/siteData';
+import { UpcomingEvent } from '../data/siteData';
 import { MemberUser } from './LoginModal';
 import { MemberRecognitionStatus } from '../lib/firebase';
 
@@ -14,7 +14,7 @@ interface EventsSectionProps {
 }
 
 export const EventsSection: React.FC<EventsSectionProps> = ({
-  events = UPCOMING_EVENTS,
+  events = [],
   user,
   memberStatus = 'Visitor',
   registeredEventIds,
@@ -82,6 +82,16 @@ export const EventsSection: React.FC<EventsSectionProps> = ({
         </div>
 
         <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {events.length === 0 && (
+            <div className="md:col-span-3 rounded-[28px] bg-white border border-gray-200/90 p-10 text-center floating-card-shadow">
+              <h3 className="text-[18px] font-bold text-[#141518]">
+                No upcoming events scheduled right now
+              </h3>
+              <p className="mt-1.5 text-[14px] text-[#52525B]">
+                Events published in the EEC Admin Panel will appear here automatically.
+              </p>
+            </div>
+          )}
           {events.map((evt) => {
             const isRegistered = registeredEventIds.includes(evt.id);
             const remaining = isRegistered ? Math.max(0, evt.seatsLeft - 1) : evt.seatsLeft;

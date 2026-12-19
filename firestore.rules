@@ -10,6 +10,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /businesses/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /membership_inquiries/{id} {
       allow create: if true;
       allow read, update, delete: if isAdmin();

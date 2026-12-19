@@ -182,6 +182,17 @@ export async function fetchPublishedEvents<T>(): Promise<(T & { id: string })[]>
   }
 }
 
+export async function fetchPublishedBusinesses<T>(): Promise<(T & { id: string })[]> {
+  try {
+    const snap = await getDocs(collection(db, 'businesses'));
+    return snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as T & { featured?: boolean }) }))
+      .filter((b) => b.featured !== false);
+  } catch {
+    return [];
+  }
+}
+
 export async function submitToFirestore(
   collectionName: 'membership_inquiries' | 'call_bookings' | 'business_inquiries',
   payload: Record<string, unknown>

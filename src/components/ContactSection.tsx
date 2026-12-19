@@ -4,6 +4,7 @@ import { submitToFirestore } from '../lib/firebase';
 
 interface ContactSectionProps {
   onBookCall: () => void;
+  isMember?: boolean;
 }
 
 interface ContactFormState {
@@ -22,7 +23,10 @@ const INITIAL_STATE: ContactFormState = {
   message: '',
 };
 
-export const ContactSection: React.FC<ContactSectionProps> = ({ onBookCall }) => {
+export const ContactSection: React.FC<ContactSectionProps> = ({
+  onBookCall,
+  isMember = false,
+}) => {
   const [form, setForm] = useState<ContactFormState>(INITIAL_STATE);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -64,14 +68,21 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onBookCall }) =>
             <p className="mt-2 text-[14px] text-[#4B5563]">
               Book an intro session to connect with fellow founders, mentors, and chapter leads.
             </p>
-            <button
-              type="button"
-              onClick={onBookCall}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white px-5 py-2.5 text-[13.5px] font-semibold transition-all cursor-pointer"
-            >
-              <Calendar className="w-4 h-4" />
-              <span>Join Our Community</span>
-            </button>
+            {isMember ? (
+              <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-2 text-[13px] font-semibold">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>You are already an Official EEC Member</span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onBookCall}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white px-5 py-2.5 text-[13.5px] font-semibold transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Join Our Community</span>
+              </button>
+            )}
           </div>
         </div>
 

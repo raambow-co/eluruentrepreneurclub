@@ -6,9 +6,14 @@ import { submitToFirestore } from '../lib/firebase';
 interface FooterProps {
   onBookCall?: () => void;
   onLoginClick?: () => void;
+  isMember?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onBookCall, onLoginClick }) => {
+export const Footer: React.FC<FooterProps> = ({
+  onBookCall,
+  onLoginClick,
+  isMember = false,
+}) => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -49,7 +54,7 @@ export const Footer: React.FC<FooterProps> = ({ onBookCall, onLoginClick }) => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
-            {onBookCall && (
+            {!isMember && onBookCall && (
               <button
                 type="button"
                 onClick={onBookCall}

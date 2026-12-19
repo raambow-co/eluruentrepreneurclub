@@ -15,10 +15,11 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
-import { BUSINESS_CARDS, BusinessCard } from '../data/siteData';
+import { BusinessCard } from '../data/siteData';
 import { submitToFirestore } from '../lib/firebase';
 
 interface BusinessCardsSectionProps {
+  businesses: BusinessCard[];
   highlightedId?: string | null;
 }
 
@@ -32,6 +33,7 @@ const FILTER_OPTIONS: { label: string; value: string }[] = [
 ];
 
 export const BusinessCardsSection: React.FC<BusinessCardsSectionProps> = ({
+  businesses,
   highlightedId,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
@@ -47,8 +49,8 @@ export const BusinessCardsSection: React.FC<BusinessCardsSectionProps> = ({
 
   const visibleCards =
     selectedCategory === 'All'
-      ? BUSINESS_CARDS
-      : BUSINESS_CARDS.filter((b) => b.category === selectedCategory);
+      ? businesses
+      : businesses.filter((b) => b.category === selectedCategory);
 
   useEffect(() => {
     if (highlightedId) {
@@ -229,6 +231,11 @@ export const BusinessCardsSection: React.FC<BusinessCardsSectionProps> = ({
         </div>
 
         {/* Single-Line Horizontal Scrolling Cards Track (moves left → right, pauses on hover) */}
+        {visibleCards.length === 0 ? (
+          <div className="mt-10 rounded-3xl bg-[#FAFAFB] border border-gray-200/80 p-10 text-center text-[14px] text-[#6B7280]">
+            No member business cards published in this directory yet. Businesses added in the EEC Admin Panel will appear here automatically.
+          </div>
+        ) : (
         <div
           ref={trackRef}
           className={`mt-10 marquee-container overflow-x-auto pb-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
@@ -449,6 +456,7 @@ export const BusinessCardsSection: React.FC<BusinessCardsSectionProps> = ({
           })}
           </div>
         </div>
+        )}
       </div>
 
       {/* Direct Business Inquiry Modal */}

@@ -23,9 +23,10 @@ import {
   syncEventRegistration,
   fetchUserRegistrations,
   fetchPublishedEvents,
+  fetchPublishedBusinesses,
   MemberRecognitionStatus,
 } from './lib/firebase';
-import { UPCOMING_EVENTS, UpcomingEvent } from './data/siteData';
+import { UpcomingEvent, BusinessCard } from './data/siteData';
 
 const USER_STORAGE_KEY = 'eec_member_user';
 const REG_STORAGE_KEY = 'eec_registered_events';
@@ -49,39 +50,71 @@ export const App: React.FC = () => {
     }
   });
   const [highlightedBusinessId, setHighlightedBusinessId] = useState<string | null>(null);
-  const [events, setEvents] = useState<UpcomingEvent[]>(UPCOMING_EVENTS);
+  const [events, setEvents] = useState<UpcomingEvent[]>([]);
+  const [businesses, setBusinesses] = useState<BusinessCard[]>([]);
 
+  // Fetch ONLY real published events & businesses from Firestore (zero hardcoded dummy items)
   useEffect(() => {
     void fetchPublishedEvents<{
       title?: string;
       category?: string;
+      accessLevel?: 'open' | 'member' | 'core';
       date?: string;
       time?: string;
       venue?: string;
       capacity?: number;
       description?: string;
     }>().then((remoteEvents) => {
-      if (remoteEvents.length > 0) {
-        const mapped: UpcomingEvent[] = remoteEvents.map((e) => ({
-          id: e.id,
-          title: e.title || 'EEC Event',
-          category: e.category || 'Community',
-          accessLevel: e.category?.toLowerCase().includes('core')
+      const mapped: UpcomingEvent[] = remoteEvents.map((e) => ({
+        id: e.id,
+        title: e.title || 'EEC Event',
+        category: e.category || 'Open Community Meet',
+        accessLevel:
+          e.accessLevel ||
+          (e.category?.toLowerCase().includes('core')
             ? 'core'
             : e.category?.toLowerCase().includes('official')
             ? 'member'
-            : 'open',
-          date: e.date || 'TBA',
-          time: e.time || 'TBA',
-          venue: e.venue || 'Eluru',
-          seatsLeft: e.capacity ?? 30,
-          description: e.description || '',
-        }));
-        setEvents((prev) => {
-          const ids = new Set(mapped.map((m) => m.id));
-          return [...mapped, ...prev.filter((p) => !ids.has(p.id))];
-        });
-      }
+            : 'open'),
+        date: e.date || 'TBA',
+        time: e.time || 'TBA',
+        venue: e.venue || 'Eluru',
+        seatsLeft: e.capacity ?? 30,
+        description: e.description || '',
+      }));
+      setEvents(mapped);
+    });
+
+    void fetchPublishedBusinesses<{
+      name?: string;
+      tagline?: string;
+      category?: string;
+      logo?: string;
+      founder?: string;
+      role?: string;
+      location?: string;
+      phone?: string;
+      email?: string;
+      website?: string;
+      services?: string[];
+      accentColor?: string;
+    }>().then((remoteBiz) => {
+      const mappedBiz: BusinessCard[] = remoteBiz.map((b) => ({
+        id: b.id,
+        name: b.name || 'Member Business',
+        tagline: b.tagline || 'EEC Member Business',
+        category: b.category || 'Business & Advisory',
+        logo: b.logo || '/eec-logo.png',
+        founder: b.founder || 'EEC Member',
+        role: b.role || 'Founder',
+        location: b.location || 'Eluru, Andhra Pradesh',
+        phone: b.phone || '',
+        email: b.email || '',
+        website: b.website || 'https://eec-web-9dc10.web.app',
+        services: Array.isArray(b.services) && b.services.length > 0 ? b.services : ['Community Partner'],
+        accentColor: b.accentColor || '#1D63ED',
+      }));
+      setBusinesses(mappedBiz);
     });
   }, []);
 
@@ -407,6 +440,8 @@ export const App: React.FC = () => {
     setMemberStatus('Visitor');
   };
 
+  const isRecognizedMember = memberStatus === 'Active' || memberStatus === 'Mentor';
+
   return (
     <div className="min-h-screen bg-subtle-grid text-[#111827]">
       <Navbar
@@ -423,8 +458,8 @@ export const App: React.FC = () => {
       />
 
       <main>
-        <Hero onJoinClick={() => setBookingOpen(true)} />
-        <ShowcaseMarquee onSelectBrand={handleSelectBrand} />
+        <Hero onJoinClick={() => setBookingOpen(true)} isMember={isRecognizedMember} />
+        <ShowcaseMarquee businesses={businesses} onSelectBrand={handleSelectBrand} />
         <EventsSection
           events={events}
           user={user}
@@ -436,13 +471,20 @@ export const App: React.FC = () => {
             setLoginOpen(true);
           }}
         />
-        <BusinessCardsSection highlightedId={highlightedBusinessId} />
+        <BusinessCardsSection
+          businesses={businesses}
+          highlightedId={highlightedBusinessId}
+        />
         <AboutSection />
         <PillarsSection />
-        <ContactSection onBookCall={() => setBookingOpen(true)} />
+        <ContactSection
+          onBookCall={() => setBookingOpen(true)}
+          isMember={isRecognizedMember}
+        />
       </main>
 
       <Footer
+        isMember={isRecognizedMember}
         onBookCall={() => setBookingOpen(true)}
         onLoginClick={() => {
           setPendingEvent(null);
@@ -467,13 +509,21 @@ export const App: React.FC = () => {
       />
 
       <SundayMeetPopup
-        isOpen={sundayPopupOpen && !loginOpen && !bookingOpen && !registrationModalEvent}
-        alreadyRegistered={registeredEventIds.includes('evt-sun-dec-20')}
+        isOpen={
+          sundayPopupOpen &&
+          events.length > 0 &&
+          !loginOpen &&
+          !bookingOpen &&
+          !registrationModalEvent
+        }
+        alreadyRegistered={
+          events.length > 0 && registeredEventIds.includes(events[0].id)
+        }
         onClose={dismissSundayPopup}
         onRegisterClick={() => {
           dismissSundayPopup();
           const sundayEvt =
-            events.find((e) => e.id === 'evt-sun-dec-20') || events[0];
+            events.find((e) => e.accessLevel === 'open') || events[0];
           if (sundayEvt) {
             setRegistrationModalEvent(sundayEvt);
           }

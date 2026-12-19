@@ -4,6 +4,7 @@ import { EECLogo } from './Logo';
 
 interface HeroProps {
   onJoinClick: () => void;
+  isMember?: boolean;
 }
 
 const AVATARS = [
@@ -24,7 +25,7 @@ const AVATARS = [
   },
 ];
 
-export const Hero: React.FC<HeroProps> = ({ onJoinClick }) => {
+export const Hero: React.FC<HeroProps> = ({ onJoinClick, isMember = false }) => {
   return (
     <section className="relative overflow-hidden pt-8 sm:pt-20 lg:pt-24 pb-8 sm:pb-10">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
@@ -112,16 +113,18 @@ export const Hero: React.FC<HeroProps> = ({ onJoinClick }) => {
 
           {/* Primary & Secondary CTA Buttons */}
           <div className="mt-6 sm:mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 w-full max-w-xs sm:max-w-none">
-            <button
-              type="button"
-              onClick={onJoinClick}
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-2 pr-5 py-2 text-[14px] font-semibold cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
-            >
-              <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white shadow-sm overflow-hidden">
-                <EECLogo size="sm" />
-              </span>
-              <span>Join Our Community</span>
-            </button>
+            {!isMember && (
+              <button
+                type="button"
+                onClick={onJoinClick}
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#141518] hover:bg-[#1F2127] text-white pl-2 pr-5 py-2 text-[14px] font-semibold cta-dark-shadow transition-all duration-200 hover:-translate-y-0.5 cursor-pointer"
+              >
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-white shadow-sm overflow-hidden">
+                  <EECLogo size="sm" />
+                </span>
+                <span>Join Our Community</span>
+              </button>
+            )}
 
             <a
               href="#about"
