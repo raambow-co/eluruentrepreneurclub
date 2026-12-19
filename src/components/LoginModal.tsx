@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { X, CalendarCheck, ShieldCheck, UserPlus, LogIn } from 'lucide-react';
-import { signInWithPopup, signInWithRedirect } from 'firebase/auth';
+import {
+  signInWithPopup,
+  signInWithRedirect,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+} from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
 import { EECLogo } from './Logo';
 
@@ -29,6 +35,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   onLoginSuccess,
 }) => {
   const [mode, setMode] = useState<AuthMode>(initialMode);
+  const [keepSignedIn, setKeepSignedIn] = useState(true);
   const [error, setError] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
 
@@ -54,6 +61,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setError('');
     setGoogleLoading(true);
     try {
+      await setPersistence(
+        auth,
+        keepSignedIn ? browserLocalPersistence : browserSessionPersistence
+      );
       const result = await signInWithPopup(auth, googleProvider);
       onLoginSuccess({
         name: result.user.displayName || 'EEC Member',
@@ -189,6 +200,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           </span>
           <span>{googleLoading ? 'Connecting...' : 'Continue with Google'}</span>
         </button>
+
+        {/* Keep me signed in toggle */}
+        <label className="mt-4 inline-flex items-center gap-2 text-[12.5px] font-medium text-[#4B5563] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={keepSignedIn}
+            onChange={(e) => setKeepSignedIn(e.target.checked)}
+            className="w-4 h-4 rounded border-gray-300 text-[#1D63ED] accent-[#141518] cursor-pointer"
+          />
+          <span>Keep me signed in on this device</span>
+        </label>
 
         {error && (
           <p className="mt-4 text-[12.5px] font-medium text-rose-600 leading-relaxed">
