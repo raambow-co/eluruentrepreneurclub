@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, LogIn, CalendarCheck } from 'lucide-react';
-import { signInWithPopup, signInAnonymously } from 'firebase/auth';
+import { signInWithPopup, signInWithRedirect, signInAnonymously } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
 import { EECLogo } from './Logo';
 
@@ -56,12 +56,27 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         typeof err === 'object' && err !== null && 'code' in err
           ? String((err as { code: string }).code)
           : '';
-      if (code === 'auth/popup-closed-by-user') {
+      if (code === 'auth/popup-blocked') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch {
+          setError('Popup was blocked by your browser. Please allow popups or use quick login below.');
+        }
+      } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         setError('Google sign-in popup was closed. Try again or use quick login below.');
+      } else if (code === 'auth/unauthorized-domain') {
+        setError(
+          `Domain "${window.location.hostname}" is not authorized in Firebase Auth. Add it under Authentication → Settings → Authorized domains.`
+        );
       } else if (code === 'auth/operation-not-allowed') {
-        setError('Enable Google Sign-In in Firebase Console, or use quick member login below.');
+        setError('Enable Google Sign-In in Firebase Console → Authentication → Sign-in method.');
       } else {
-        setError('Google sign-in unavailable right now — use your name & email below.');
+        setError(
+          code
+            ? `Google sign-in failed (${code}). You can also use quick member login below.`
+            : 'Google sign-in unavailable right now — use your name & email below.'
+        );
       }
     } finally {
       setGoogleLoading(false);

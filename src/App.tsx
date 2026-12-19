@@ -10,7 +10,7 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { BookingModal } from './components/BookingModal';
 import { LoginModal, MemberUser } from './components/LoginModal';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { onAuthStateChanged, getRedirectResult, signOut } from 'firebase/auth';
 import {
   auth,
   syncUserLogin,
@@ -90,6 +90,7 @@ export const App: React.FC = () => {
   });
 
   useEffect(() => {
+    void getRedirectResult(auth).catch(() => {});
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser && firebaseUser.email) {
         const loggedUser: MemberUser = {
@@ -135,6 +136,7 @@ export const App: React.FC = () => {
   }, [user]);
 
   useEffect(() => {
+    void getRedirectResult(auth).catch(() => {});
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser && firebaseUser.email) {
         const loggedUser: MemberUser = {
